@@ -76,8 +76,8 @@ def p_sig_strongest_effect(
         max_sig_iteration
     )
 
-    t_max = np.max(t_sig_array)
-    te_max = np.max(TE)
+    t_max = np.max(np.abs(t_sig_array))
+    te_max = np.max(np.abs(TE))
 
     # Calculate power based on the average significant effect
     power = calculate_t_power_fwer(

@@ -296,5 +296,5 @@ def gen_sample_size_curve(TE_model, estimator):
 
 if __name__ == "__main__":
 
-    gen_heat_map(TE_normal, p_sig_average_significant_effect)
+    gen_heat_map(TE_normal, p_sig_strongest_effect)
     pass

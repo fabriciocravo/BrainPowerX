@@ -71,7 +71,7 @@ if __name__ == '__main__':
     QUANTILES = [0.01, 0.1, 0.3, 0.5, 1]
     SAMPLE_SIZES = [40, 80, 120]
 
-    TAU_A = 0.025
+    TAU_A = 0.00088
     TAU_S = 1.0
 
     N_REPS = 5000
@@ -111,4 +111,3 @@ if __name__ == '__main__':
 
     print_table(power_mean, QUANTILES, n_effects_list, SAMPLE_SIZES, TAU_A)
 
-    

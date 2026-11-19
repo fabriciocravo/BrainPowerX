@@ -178,17 +178,19 @@ def plot_comparison(
     ax_left.legend()
 
     # Plot KDE of distribution of mean subtraction between effects
-    grid_diff = np.linspace(0, pair_means.max() * 1.1, 400)
+    grid_diff = np.linspace(0, 0.15, 400)
+
     kde_diff = gaussian_kde(pair_means)
     ax_mid.plot(grid_diff, kde_diff(grid_diff), color='k', lw=1.5)
     ax_mid.fill_between(grid_diff, kde_diff(grid_diff), alpha=0.25, color='k')
 
     # Mark the mean pairwise divergence
     mean_diff = pair_means.mean()
+    std_diff = pair_means.std()
     ax_mid.axvline(mean_diff, color='k', ls='--', lw=1)
     # Add mean value as annotation
     ax_mid.annotate(
-        f'Mean = {mean_diff:.3f}',
+        f'Mean = {mean_diff:.3f}\nSD = {std_diff:.3f}',
         xy=(mean_diff, 0),
         xytext=(mean_diff, ax_mid.get_ylim()[1] * 0.05),
         rotation=0,
