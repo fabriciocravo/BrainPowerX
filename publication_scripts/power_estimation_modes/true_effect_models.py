@@ -34,59 +34,68 @@ RNG_NP = np.random.default_rng(42)
 
 
 # Most parameters are hard coded - even the 42 seed
-def heavy_tailled_true_effects(tau, nu=5):
-    n_nodes = 268
-    n_variables = n_nodes * (n_nodes - 1) // 2
+class HeavyTailedTrueEffects:
 
-    scale = np.sqrt(tau)
-    return scale * RNG_NP.standard_t(nu, size=n_variables)
+    def __init__(self, tau, nu=5, n_nodes=268):
+        self.tau = tau
+        self.nu = nu
+        self.n_nodes = n_nodes
+        self.n_variables = n_nodes * (n_nodes - 1) // 2
+        self.scale = np.sqrt(tau)
+
+    def __call__(self):
+        return self.scale * RNG_NP.standard_t(self.nu, size=self.n_variables)
 
 
 heavy_tail_models_dict = {
-    'tau_0.001': lambda: heavy_tailled_true_effects(0.001),
-    'tau_0.01': lambda: heavy_tailled_true_effects(0.01),
-    'tau_0.025': lambda: heavy_tailled_true_effects(0.025),
+    'tau_0.001': HeavyTailedTrueEffects(0.001),
+    'tau_0.01': HeavyTailedTrueEffects(0.01),
+    'tau_0.025': HeavyTailedTrueEffects(0.025),
 }
 
 
 # Again parameters are hard coded in the models
 class CenterMistureModel():
 
-    def __init__(self, tau, null_fraction):
+    def __init__(self, tau, null_fraction, n_nodes=268):
         self.null_f = null_fraction
         self.tau_eff = tau      # point mass at exactly 0
+        self.n_nodes = n_nodes
+        self.n_variables = n_nodes * (n_nodes - 1) // 2
 
-        n_nodes = 268
-        n_variables = n_nodes * (n_nodes - 1) // 2
-        self.size = n_variables
-
-    def draw(self):
-        shape = np.atleast_1d(self.size)
+    def __call__(self):
+        shape = np.atleast_1d(self.n_variables)
         results = np.zeros(shape, dtype=float)
-        dist_choice = self.rng.uniform(0.0, 1.0, size=shape)
+        dist_choice = RNG_NP.uniform(0.0, 1.0, size=shape)
         eff_mask = dist_choice >= self.null_f
         results += eff_mask * RNG_NP.normal(0, np.sqrt(self.tau_eff), shape)
         return results
 
 
 center_misture_models_dict = {
-    'tau_0.001': lambda: CenterMistureModel(0.001, 0.5).draw(),
-    'tau_0.01': lambda: CenterMistureModel(0.01, 0.5).draw(),
-    'tau_0.025': lambda: CenterMistureModel(0.025, 0.5).draw(),
+    'tau_0.001': CenterMistureModel(0.001, 0.5),
+    'tau_0.01': CenterMistureModel(0.01, 0.5),
+    'tau_0.025': CenterMistureModel(0.025, 0.5),
 }
 
 
 # Network one - Simply ness variables 
-def network_effects(tau):
-    n_nodes = 30
-    n_variables = n_nodes * (n_nodes - 1) // 2
+class NetworkEffects():
 
-    return RNG_NP.normal(0, np.sqrt(tau), size=n_variables)
+    def __init__(self, tau, n_nodes=30):
+        self.tau = tau
+        self.n_nodes = n_nodes
+        self.n_variables = n_nodes * (n_nodes - 1) // 2
+
+    def __call__(self):
+        return RNG_NP.normal(0, np.sqrt(self.tau), size=self.n_variables)
 
 
 network_model_dict = {
-    'tau_0.001': lambda: CenterMistureModel(0.001, 0.5).draw(),
-    'tau_0.01': lambda: CenterMistureModel(0.01, 0.5).draw(),
-    'tau_0.025': lambda: CenterMistureModel(0.025, 0.5).draw(),
+    'tau_0.001': NetworkEffects(0.001),
+    'tau_0.01': NetworkEffects(0.01),
+    'tau_0.025': NetworkEffects(0.025),
 }
+
+
 
