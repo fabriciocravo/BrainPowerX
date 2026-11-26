@@ -1,4 +1,5 @@
 from significance_planning_strats import get_exp_t_array
+from effect_model import draw_experiement_variance
 import numpy as np
 from utils import (
     pvalues_from_t,
@@ -9,17 +10,12 @@ from utils import (
 from joblib import Parallel, delayed
 from true_effect_models import *
 import matplotlib.pyplot as plt
-from true_effect_models import(
-    heavy_tail_models_dict
-)
-
-
-# New noise model
-def covariate_t_draw():
-    pass
 
 
 # Addapted first sig exp noise function
+# This function was actually useless here 
+# I had to separate the covariate noise model
+# It is not valid for the chi-squared variance draw
 def first_sig_exp_noise_argument(
         TE,
         noise_model,
@@ -317,8 +313,8 @@ if __name__ == '__main__':
 
     # average_sig_error_plot(heavy_tail_models_dict, get_exp_t_array)
     # quantile_error_plot(heavy_tail_models_dict, get_exp_t_array)
-    # quantile_error_plot(center_misture_models_dict, get_exp_t_array)
     # average_sig_error_plot(center_misture_models_dict, get_exp_t_array)
+    # quantile_error_plot(center_misture_models_dict, get_exp_t_array)
     # average_sig_error_plot(network_model_dict, get_exp_t_array)
     # quantile_error_plot(network_model_dict, get_exp_t_array)
 

@@ -30,10 +30,10 @@ def normal_true_effects(n_variables, tau_A, tau_S, rng_np=None):
 # Therefore the hard coded as a form of safeguarding
 
 
-RNG_NP = np.random.default_rng(42)
+RNG_NP = np.random.default_rng()
 
 
-# Most parameters are hard coded - even the 42 seed
+# Most parameters are hard coded
 class HeavyTailedTrueEffects:
 
     def __init__(self, tau, nu=5, n_nodes=268):
@@ -98,4 +98,20 @@ network_model_dict = {
 }
 
 
+# Normal one for covariance draw
+class NormalEffects():
 
+    def __init__(self, tau, n_nodes=268):
+        self.tau = tau
+        self.n_nodes = n_nodes
+        self.n_variables = n_nodes * (n_nodes - 1) // 2
+
+    def __call__(self):
+        return RNG_NP.normal(0, np.sqrt(self.tau), size=self.n_variables)
+
+
+normal_model_dict = {
+    'tau_0.001': NormalEffects(0.001),
+    'tau_0.01': NormalEffects(0.01),
+    'tau_0.025': NormalEffects(0.025),
+}

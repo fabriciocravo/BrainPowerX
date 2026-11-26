@@ -98,3 +98,40 @@ def calculate_t_power_fwer(
     pow_lower = np.where(np.isnan(pow_lower), 0.0, pow_lower)
 
     return pow_upper + pow_lower
+
+
+def calculate_power_fwer_z_effects(e_mat, n_variables, N, alpha=0.05):
+    # Designed for positive effects only (absolute value taken)
+    e_mat_abs = np.abs(e_mat)
+
+    # Two-sided critical value: alpha/n_variables split across both tails
+    z_crit = stats.norm.ppf(1 - alpha / (2 * n_variables))
+
+    # Noncentrality of the z-statistic under the true effect
+    nc = np.sqrt(N) * e_mat_abs
+
+    # Power = P(|Z + nc| > z_crit), Z ~ N(0, 1)
+    pow_upper = stats.norm.sf(z_crit - nc)   # P(Z > z_crit - nc)
+    pow_lower = stats.norm.cdf(-z_crit - nc)  # P(Z < -z_crit - nc)
+
+    return pow_upper + pow_lower
+
+
+def calculate_power_fwer_z_stats(z_mat, n_variables, alpha=0.05):
+    # Same as above, but takes z-statistics directly (noncentrality = |z|)
+    z_abs = np.abs(z_mat)
+
+    z_crit = stats.norm.ppf(1 - alpha / (2 * n_variables))
+
+    pow_upper = stats.norm.sf(z_crit - z_abs)
+    pow_lower = stats.norm.cdf(-z_crit - z_abs)
+
+    return pow_upper + pow_lower
+
+
+def pvalues_from_z(z_stat):
+    # Two-sided p-value under the standard normal null
+    # Sf - survival function P(Z > |z|)
+    p = 2 * stats.norm.sf(np.abs(z_stat))
+    return p
+
