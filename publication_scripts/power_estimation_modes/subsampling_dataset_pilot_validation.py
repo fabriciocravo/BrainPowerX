@@ -8,9 +8,9 @@ from true_effect_models import NormalEffects
 
 # Variances from the main paper (True Power Model section)
 main_paper_model_dict = {
-    'tau_0.00088': NormalEffects(0.00088),  
-    'tau_0.017': NormalEffects(0.017),      
-    'tau_0.025': NormalEffects(0.025),      
+    'tau_0.00088': NormalEffects(0.00088),
+    'tau_0.017': NormalEffects(0.017),
+    'tau_0.025': NormalEffects(0.025),
 }
 
 
@@ -120,7 +120,7 @@ def quantile_error_plot(model_dict):
     N_SUBJECTS = 40
     F_DATASET = [0.1, 0.25, 0.5, 1, 2, 5]
     N_DATASET = [int(round(f*N_SUBJECTS)) for f in F_DATASET]
-    Q = [1, 0.5, 0.3, 0.1]
+    Q = [1, 0.5, 0.3, 0.1, 0.01]
     ALPHA = 0.05
     N_SUBSAMPLES = 100
     REPS = 1000
