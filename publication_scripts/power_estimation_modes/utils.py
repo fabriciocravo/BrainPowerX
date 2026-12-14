@@ -135,3 +135,51 @@ def pvalues_from_z(z_stat):
     p = 2 * stats.norm.sf(np.abs(z_stat))
     return p
 
+
+def solve_average_power(
+        e_mat,
+        power_percentage,
+        n_variables,
+        epsilon=1e-4,
+        alpha=0.05,
+        max_iter=100
+):
+    ln = 1
+    un = 10**6
+    n = un
+
+    pp_c = 0
+    iteration = 0
+
+    # Target not reached even at the upper bound
+    if np.mean(calculate_power_fwer(
+        e_mat,
+        n_variables,
+        un,
+        alpha)
+    ) < power_percentage:
+        return 10**6
+
+    # While the calculated power is above a tolerance
+    # with a maximum number of iteractions 
+    while (np.abs(power_percentage - pp_c) > epsilon
+           and un - ln > 1
+           and iteration < max_iter):
+        # average sample sizes
+        n = (ln + un) // 2
+
+        # calculate power from the average 
+        pp_c = np.mean(calculate_power_fwer(
+            e_mat, n_variables, n, alpha
+        ))
+
+        # update ln and un according
+        if pp_c < power_percentage:
+            ln = n
+        else:
+            un = n
+        iteration += 1
+
+    return n
+
+
