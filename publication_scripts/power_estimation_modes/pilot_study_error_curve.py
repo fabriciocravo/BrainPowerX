@@ -188,7 +188,8 @@ def pilot_sample_estimation(
         model,
         pilot_size_list,
         quantile_list,
-        power_percentage=0.8
+        power_percentage=0.8,
+        verbose=False
 ):
     results = {}
     max_pilot_size = max(pilot_size_list)
@@ -240,6 +241,9 @@ def pilot_sample_estimation(
             # Add to results
             results[q_index][p_size] = nest_avg
 
+    if verbose:
+        print(verbose)
+
     return results
 
 
@@ -261,9 +265,10 @@ def pilot_sample_estimation_curve(model):
             model,
             PILOT_SIZE_LIST,
             Q,
-            POWER
+            POWER,
+            verbose=i_r
         )
-        for _ in range(REPS)
+        for i_r in range(REPS)
     )
 
     # Compute average required n for each quantile
@@ -322,7 +327,7 @@ if __name__ == '__main__':
     # pilot_curve_estimation(normal_model_paper, 80)
     # pilot_curve_estimation(normal_model_paper, 120)
 
-    pilot_sample_estimation_curve(normal_model_paper['tau_0.00088'])
+    # pilot_sample_estimation_curve(normal_model_paper['tau_0.00088'])
     # pilot_sample_estimation_curve(normal_model_paper['tau_0.017'])
     # pilot_sample_estimation_curve(normal_model_paper['tau_0.025'])
 
