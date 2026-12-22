@@ -465,7 +465,9 @@ theorem theorem1_flipped (hpf0 : pf > 0) (hpf1 : pf < 1) (hn : n ≠ 0)
     constructor; simp_all; simp at hβ; apply tsub_pos_of_lt hβ.2
 
 /--
-Proves that, if α satisfies the equation, we get our desired property
+Proves that, if β satisfies `pc = β - kp * σB`, then if we use α := 1 - β as our confidence level, then
+our coverage C obeys
+`ℙ {u | C ≥ pc} ≥ 1 - pf`
 -/
 theorem theorem1 (hpf0 : pf > 0) (hpf1 : pf < 1) (hn : n ≠ 0)
     (hα: α ∈ Set.Ioo 0 1)(hpcα: (pc).toReal = (β α).toReal - (kp pf) * (σB α)):
@@ -483,7 +485,9 @@ theorem theorem1 (hpf0 : pf > 0) (hpf1 : pf < 1) (hn : n ≠ 0)
 
 
 /--
-Proves that *there exists* some α satisfying our equation, and thus giving our desired property
+Proves that *there exists* some α such that, then if we use it as our confidence level and set β := 1 - α, we get
+`pc = β - kp * σB` and
+`ℙ {u | C ≥ pc} ≥ 1 - pf`
 -/
 theorem theorem1' (hpc1 : pc < 1) (hpc0 : pc > 0) (hpf0 : pf > 0) (hpf1 : pf < 1) (hn : n ≠ 0):
 ∃ α ∈ Set.Ioo 0 1, (pc).toReal = (β α).toReal - (kp pf) * (σB α) ∧
@@ -493,6 +497,12 @@ theorem theorem1' (hpc1 : pc < 1) (hpc0 : pc > 0) (hpf0 : pf > 0) (hpf1 : pf < 1
     use α, hα1, hα2
     apply theorem1 hpf0 hpf1 hn hα1 hα2
 
+-- Note: may want to include the fact that we need to include the larger root of the quadratic
+-- This is true because g(0)<0, but the quadratic faces up so smaller root is negative
+-- This solution would be
+-- β = (2*pc + kp^2) + sqrt( (kp^2+2*pc)^2 - 4*(1+kp^2)*(pc^2) ) / (2 * (1 + kp^2))
 
+-- Idea: you know the largest solution is a solution, you just need to show that it will fall within the
+-- (0,1) interval.
 
 #check absurd
