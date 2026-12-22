@@ -20,7 +20,7 @@ each one with a respective estimator $\hat{θ_1}, \ldots, \hat{θ_n}$ with corre
 /--
 The `ConfidenceInterval` class represents a confidence interval for a true parameter `X`, with an estimator `X'` based on data `U`, and provides lower and upper bounds `LB` and `UB` for the confidence interval at a given confidence level 1-`α`.
 -/
-class ConfidenceInterval (U : Type*) [MeasureSpace U] [IsProbabilityMeasure (ℙ : Measure U)] where
+structure ConfidenceInterval (U : Type*) [MeasureSpace U] [IsProbabilityMeasure (ℙ : Measure U)] where
     /-- True parameter our `ConfidenceInterval` is trying to estimate.-/
     X : ℝ
     /-- Estimator of the true parameter, as a function of the data `U`.-/
@@ -209,10 +209,26 @@ noncomputable abbrev σB (α : ℝ≥0∞) := Real.sqrt (β α * (1 - (β α))).
 From Equations (4) (6), the variable C has finite mean and variance, so Cantelli’s one-sided inequality can be applied:
 -/
 
--- Cantelli's one-sided inequality does not exist in mathlib, so we'll `sorry` it here.
+/-
+We accept Cantelli's one-sided inequality as a known prior fact, since it
+doesn't exist in Mathlib.
+-/
 theorem Cantelli_one_sided_inequality {V : Type*} [MeasureSpace V] [IsProbabilityMeasure (ℙ : Measure V)]
 (X : V → ℝ) (hX : Measurable X)  (hX₂ : MemLp X 2 ℙ) (r : ℝ) (hr : r > 0):
-(ℙ {v | X v - 𝔼[X] ≥ r}).toReal ≤ Var[X; ℙ] / (Var[X; ℙ] + r ^ 2)  := by sorry
+(ℙ {v | X v - 𝔼[X] ≥ r}).toReal ≤ Var[X; ℙ] / (Var[X; ℙ] + r ^ 2)  := by
+    /-
+    A proof of Cantelli that could be implemented can be found here:
+    https://www.math.nagoya-u.ac.jp/~richard/teaching/f2023/SML_Yifan_1.pdf
+    -/
+    #check MeasureTheory.mul_meas_ge_le_integral_of_nonneg
+    let Y (v:V):= X v - 𝔼[X]
+    let a := Var[X; ℙ] / r
+    calc -- Proof sketch
+        _ = (ℙ {v | Y v ≥ r}).toReal := by simp [Y]
+        _ ≤ (ℙ {v | (Y v + a)^2 ≥ (r+a)^2}).toReal := by sorry
+        _ ≤ 𝔼[fun v ↦ (Y v + a)^2]/(r+a)^2 := by sorry
+        _ = (Var[X; ℙ]+a^2)/(r+a)^2 := by sorry
+        _ = Var[X; ℙ] / (Var[X; ℙ] + r ^ 2) := by sorry
 
 theorem Cantelli_one_sided_inequality' {V : Type*} [MeasureSpace V] [IsProbabilityMeasure (ℙ : Measure V)]
 (X : V → ℝ) (hX : Measurable X) (hX₂ : MemLp X 2 ℙ) (r : ℝ) (hr : r > 0):
@@ -358,7 +374,7 @@ lemma beta_continuous:
 Therefore, set β such that the following is satisfied:
 -/
 
-lemma exists_beta (hpc1 : pc < 1) (hpc0 : pc > 0) :
+lemma exists_beta (hpc0 : pc > 0) (hpc1 : pc < 1):
 ∃ α ∈ Set.Ioo 0 1 , (pc).toReal = (β α).toReal - (kp pf) * (σB α) := by
     let g : ℝ≥0∞ → ℝ := fun α ↦
         (β α).toReal - (kp pf) * (σB α) - (pc).toReal
@@ -417,14 +433,12 @@ lemma ioo_alpha_ioo_beta (hα : α ∈ Set.Ioo 0 1) :
 #check measure_eq_zero_iff_ae_notMem
 /-
 Then from Cantelli’s inequality and Equation (9):
-
-`NOTE: THEOREM VERSION WITH ZERO-VARIANCE CASE HANDLED PROPERLY`
 -/
-theorem theorem1' (hpc1 : pc < 1) (hpc0 : pc > 0) (hpf0 : pf > 0) (hpf1 : pf < 1) (hn : n ≠ 0)
+
+
+theorem theorem1_flipped (hpf0 : pf > 0) (hpf1 : pf < 1) (hn : n ≠ 0)
     (hα: α ∈ Set.Ioo 0 1)(hpcα: (pc).toReal = (β α).toReal - (kp pf) * (σB α)):
-    (ℙ
-        {u | C α CIs u ≤
-        pc.toReal}).toReal ≤ pf.toReal := by
+        (ℙ {u | C α CIs u ≤ pc.toReal}).toReal ≤ pf.toReal:= by
     by_cases hvar : Var[C α CIs;ℙ] > 0
     ·   rw [hpcα, ← pf_kp_equality pf hpf0 hpf1]
         convert Cantelli_kp hpf0 hpf1 hα hn hvar
@@ -450,34 +464,35 @@ theorem theorem1' (hpc1 : pc < 1) (hpc0 : pc > 0) (hpf0 : pf > 0) (hpf1 : pf < 1
     apply ne_of_gt; rw [ENNReal.mul_pos_iff];
     constructor; simp_all; simp at hβ; apply tsub_pos_of_lt hβ.2
 
--- `Old versions that *assume* variance is nonzero`
-theorem result' (hpc1 : pc < 1) (hpc0 : pc > 0) (hpf0 : pf > 0) (hpf1 : pf < 1) (hn : n ≠ 0)
-(hvar : ∀ α, Var[C α CIs;ℙ] > 0)
-: ∃ α, (ℙ
-    {u | C α CIs u ≤
-    pc.toReal}).toReal
-≤ pf.toReal := by
-    choose α hα1 hα2 using exists_beta hpc1 hpc0
-    use α
-    rw [hα2, ← pf_kp_equality pf hpf0 hpf1]
-    simp at hα1
-    convert Cantelli_kp hpf0 hpf1 hα1 hn (hvar α)
-
-/-
-Therefore,
+/--
+Proves that, if α satisfies the equation, we get our desired property
 -/
-theorem result {hpc1 : pc < 1} {hpc0 : pc > 0} {hpf0 : pf > 0} {hpf1 : pf < 1} (hn : n ≠ 0)
-(hvar : ∀ α, Var[C α CIs;ℙ] > 0):
-∃ α, (ℙ
-    {u | C α CIs u >
-    pc.toReal}).toReal
+theorem theorem1 (hpf0 : pf > 0) (hpf1 : pf < 1) (hn : n ≠ 0)
+    (hα: α ∈ Set.Ioo 0 1)(hpcα: (pc).toReal = (β α).toReal - (kp pf) * (σB α)):
+        (ℙ {u | C α CIs u ≥ pc.toReal}).toReal
+        ≥ 1 - pf.toReal:= by
+    -- Flip around the inequality/complement
+    suffices (ℙ {u | C α CIs u ≤ pc.toReal}).toReal ≤ pf.toReal by
+        simp_rw [ge_iff_le, ← not_lt]; rw [not_lt]
+        rw [← Set.compl_setOf]
+        rw [measure_compl (measurableSet_lt measurable_C measurable_const) (by finiteness)]
+        rw [measure_univ, ENNReal.toReal_sub_of_le (by exact prob_le_one) (by finiteness)]
+        simp; suffices (ℙ {u | C α CIs u < pc.toReal}).toReal ≤ pf.toReal by linarith
+        apply le_trans ?_ this; simp; apply measure_mono; simp; order
+    apply theorem1_flipped hpf0 hpf1 hn hα hpcα
+
+
+/--
+Proves that *there exists* some α satisfying our equation, and thus giving our desired property
+-/
+theorem theorem1' (hpc1 : pc < 1) (hpc0 : pc > 0) (hpf0 : pf > 0) (hpf1 : pf < 1) (hn : n ≠ 0):
+∃ α ∈ Set.Ioo 0 1, (pc).toReal = (β α).toReal - (kp pf) * (σB α) ∧
+(ℙ {u | C α CIs u ≥ pc.toReal}).toReal
 ≥ 1 - pf.toReal := by
-    convert result' hpc1 hpc0 hpf0 hpf1 hn hvar using 2 with α
-    rw [show {u | C α CIs u > pc.toReal} = {u | C α CIs u ≤ pc.toReal}ᶜ by ext; simp ]
-    rw [measure_compl (measurableSet_le measurable_C measurable_const) (by finiteness)]
-    rw [measure_univ]
-    rw [ENNReal.toReal_sub_of_le (by exact prob_le_one) (by finiteness)]
-    simp
-    constructor <;> intro h <;> linarith
+    choose α hα1 hα2 using exists_beta hpc0 hpc1
+    use α, hα1, hα2
+    apply theorem1 hpf0 hpf1 hn hα1 hα2
+
+
 
 #check absurd
