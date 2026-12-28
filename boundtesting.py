@@ -80,7 +80,7 @@ def compute_beta (pc, pf):
 def paper_bound_test_independent(means, pc=.95, pf = .05, var=1,
                                  iters_of_cov = 1000, samples_per_var = 100, verbose=False):
     """
-        Test to verbose that the coverage C across `len(means)` confidences intervals on `len(means)` means of 
+        Test for coverage C across `len(means)` confidences intervals on `len(means)` means of 
         independent normal distributions obeys the probability bound
 
         P(C ≤ p_c) ≤ p_f
