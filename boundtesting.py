@@ -78,9 +78,9 @@ def compute_beta (pc, pf):
     return beta
 
 def paper_bound_test_independent(means, pc=.95, pf = .05, var=1,
-                                 iters_of_cov = 1000, samples_per_var = 100, show=False):
+                                 iters_of_cov = 1000, samples_per_var = 100, verbose=False):
     """
-        Test to show that the coverage C across `len(means)` confidences intervals on `len(means)` means of 
+        Test to verbose that the coverage C across `len(means)` confidences intervals on `len(means)` means of 
         independent normal distributions obeys the probability bound
 
         P(C ≤ p_c) ≤ p_f
@@ -93,7 +93,7 @@ def paper_bound_test_independent(means, pc=.95, pf = .05, var=1,
     samples = np.random.normal(means, math.sqrt(var), (samples_per_var, means.shape[1], iters_of_cov))
 
     beta = compute_beta(pc, pf) # We have our method for computing beta to fit the thm constraints
-    if show:
+    if verbose:
         print("Computed beta:", beta)
     ci = ttest_1samp(samples, popmean=0, axis=0).confidence_interval(confidence_level=beta) # samples_per_var used in the CI calc and removed
     #print(ci)
@@ -125,4 +125,4 @@ if __name__ == "__main__":
     print("Cantelli bound test passes")
 
     paper_bound_test_independent([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]*2, pc=.9, pf=.1, var=1,
-                                 iters_of_cov=100000, samples_per_var=10, show=True)
+                                 iters_of_cov=100000, samples_per_var=10, verbose=True)
