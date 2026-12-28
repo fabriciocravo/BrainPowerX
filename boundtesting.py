@@ -95,11 +95,11 @@ def paper_bound_test_independent(means, pc=.95, pf = .05, var=1,
     beta = compute_beta(pc, pf) # We have our method for computing beta to fit the thm constraints
     if verbose:
         print("Computed beta:", beta)
-    ci = ttest_1samp(samples, popmean=0, axis=0).confidence_interval(confidence_level=beta) # samples_per_var used in the CI calc and removed
-    #print(ci)
 
-    bounds = np.stack((ci.low, ci.high), axis=-1) # Dims for confidence intervals: (len(means), iters_of_cov, 2 )
-    #print(bounds.shape)
+    # samples_per_var used in the CI calc and removed                              
+    ci = ttest_1samp(samples, popmean=0, axis=0).confidence_interval(confidence_level=beta) 
+
+    bounds = np.stack((ci.low, ci.high), axis=-1) # Dims for confidence intervals: (len(means), iters_of_cov, 2)
 
     truth = means[0].reshape(-1, 1)  # first axis removed after samples_per_var used for CI calc
     covered = (bounds[..., 0] <= truth) & (truth <= bounds[..., 1]) # check each confidence interval
