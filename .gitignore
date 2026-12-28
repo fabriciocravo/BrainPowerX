@@ -3,3 +3,5 @@ myapp/data/*
 myapp/results/*
 **/__pycache__/
 *.png
+/.lake
+.idea/*
