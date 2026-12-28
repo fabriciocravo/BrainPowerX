@@ -71,7 +71,10 @@ def compute_beta (pc, pf):
     # beta = (kp^2+2*pc) + sqrt( (kp^2+2*pc)^2 - 4*(1+kp^2)*(pc^2) ) / (2 * (1 + kp^2))
     beta = (kp**2+2*pc) + math.sqrt((kp**2+2*pc)**2 - 4*(1+kp**2)*(pc**2))
     beta = beta / (2 * (1 + kp**2))
-    assert 0 < beta < 1, "Computed beta is not in the interval (0, 1)"
+    assert (
+        0 < beta < 1,
+        "Computed beta is not in the interval (0, 1)"
+    )
     return beta
 
 def paper_bound_test_independent(means, pc=.95, pf = .05, var=1,
