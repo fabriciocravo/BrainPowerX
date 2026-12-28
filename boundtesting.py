@@ -22,6 +22,7 @@ Quantity to estimate:
 
 import math
 import numpy as np
+from scipy.stats import ttest_1samp
 
 
 def cantelli_bound_test (mean=0, var=1, L=.05, iter = 10000):
@@ -36,9 +37,7 @@ def cantelli_bound_test (mean=0, var=1, L=.05, iter = 10000):
         np.mean(samples - mean >= L) <= var / (var + L**2),
         "Empirical probability exceeds Cantelli bound"
     )
-    
 
-from scipy.stats import ttest_1samp
 
 # Intermediate practice step
 def gen_confidence_intervals(means, var=1, iters = 100, beta = 0.95):
