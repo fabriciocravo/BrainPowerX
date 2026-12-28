@@ -32,8 +32,11 @@ def cantelli_bound_test (mean=0, var=1, L=.05, iter = 10000):
     """
     # Generate `iter` samples from the normal
     samples = np.random.normal(mean, math.sqrt(var), iter)
+    assert (
+        np.mean(samples - mean >= L) <= var / (var + L**2),
+        "Empirical probability exceeds Cantelli bound"
+    )
     
-    assert np.mean(samples - mean >= L) <= var / (var + L**2), "Empirical probability exceeds Cantelli bound"
 
 from scipy.stats import ttest_1samp
 
