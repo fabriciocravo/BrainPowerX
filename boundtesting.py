@@ -24,21 +24,15 @@ import math
 import numpy as np
 
 
-def cantelli_bound_test (mean=0, var=1, L=.05, iter = 10000, show=False):
+def cantelli_bound_test (mean=0, var=1, L=.05, iter = 10000):
     """
         Test cantelli on a normal distribution
         Cantelli's inequality:
         P(X - E[X] ≥ L) ≤ var / (var + L^2)
     """
-    if show:
-        print("Upper bound on P(X - E[X] ≥ L):", var / (var + L**2))
-    
     # Generate `iter` samples from the normal
     samples = np.random.normal(mean, math.sqrt(var), iter)
-
-    # Get empirical probability of X - E[X] ≥ L
-    if show:
-        print("Empirical probability of X - E[X] ≥ L:", np.mean(samples - mean >= L))
+    
     assert np.mean(samples - mean >= L) <= var / (var + L**2), "Empirical probability exceeds Cantelli bound"
 
 from scipy.stats import ttest_1samp
